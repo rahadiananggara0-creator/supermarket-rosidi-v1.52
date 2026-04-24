@@ -1,0 +1,1 @@
+# supermarket-rosidi-v1.52
