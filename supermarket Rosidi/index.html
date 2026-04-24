@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Supermarket Rosidi Tycoon - V1.52</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="ui-layer">
+        <div class="hud-panel top-left" id="hud-left">
+            <div id="money-display">💵 $<span id="money">20</span></div>
+            <div id="gems-display">💎 <span id="gems">0</span></div>
+            <div style="font-size: 18px; font-weight: 900; color: #f1c40f; margin-top: 5px;">₿ <span id="hud-btc">0.00000</span></div>
+            <div style="font-size: 14px; font-weight: bold; color: #34495e; margin-top: 5px;">HARI KE-<span id="hud-day">1</span></div>
+            <button id="btn-settings" onclick="openSettings()">⚙️ STATS & SETTING</button>
+        </div>
+
+        <div class="hud-panel top-right" id="hud-right">
+            <div class="inv-header">🎒 TAS: <span id="inv-count">0/5</span></div>
+            <div class="inv-items" style="flex-wrap: wrap; justify-content: flex-end; width: 150px;">
+                <div class="item-badge wheat">🌾 <span id="inv-wheat">0</span></div>
+                <div class="item-badge tomato">🍅 <span id="inv-tomato">0</span></div>
+                <div class="item-badge milk">🥛 <span id="inv-milk">0</span></div>
+                <div class="item-badge coffee">☕ <span id="inv-coffee">0</span></div>
+            </div>
+        </div>
+        
+        <div id="toast-container"></div>
+        
+        <div id="settings-modal" class="hidden">
+            <div class="settings-box glass-panel">
+                <button class="win-close-btn" style="position:absolute; right:15px; top:15px;" onclick="closeSettings()">✖</button>
+                <h2 style="color: #3498db; margin-top:0;">📊 Statistik Toko</h2>
+                <div class="stats-grid">
+                    <div>💵 Total Duit:</div><div style="color:#27ae60; font-weight:bold;">$<span id="stat-money">0</span></div>
+                    <div>🌾 Gandum Terjual:</div><div style="font-weight:bold;"><span id="stat-wheat">0</span>x</div>
+                    <div>🍅 Tomat Terjual:</div><div style="font-weight:bold;"><span id="stat-tomato">0</span>x</div>
+                    <div>🥛 Susu Terjual:</div><div style="font-weight:bold;"><span id="stat-milk">0</span>x</div>
+                    <div>☕ Kopi Terjual:</div><div style="font-weight:bold;"><span id="stat-coffee">0</span>x</div>
+                    <div>🧑 Pelanggan:</div><div style="font-weight:bold;"><span id="stat-cust">0</span> Orang</div>
+                </div>
+                <hr style="border:1px solid rgba(0,0,0,0.1); margin:15px 0;">
+                <button id="btn-darkmode" class="modern-btn" style="background:#2c3e50; color:#f1c40f; width:100%; margin-bottom:10px;" onclick="toggleDarkMode()">🌙 AKTIFKAN HUD DARK MODE</button>
+                <button id="btn-mute" class="modern-btn" style="background:#e74c3c; color:#fff; width:100%;" onclick="toggleMute()">🔈 MATIKAN SUARA</button>
+            </div>
+        </div>
+
+        <div id="monitor-ui" class="hidden">
+            <div id="desktop-screen" class="wp-1">
+                <div id="wp-decor"></div>
+                <div class="desktop-icons">
+                    <div class="app-icon" onclick="openApp('quest', '📜 Quests')"><div class="icon-img">📜</div><span>Quests</span></div>
+                    <div class="app-icon" onclick="openApp('gacha', '🧑‍💼 VIP_Client')"><div class="icon-img">🧑‍💼</div><span>VIP</span></div>
+                    <div class="app-icon" onclick="openApp('crypto', '📈 Miner Pro')"><div class="icon-img">📈</div><span>Miner</span></div>
+                    <div class="app-icon" onclick="openApp('internet', '🌐 Internet')"><div class="icon-img">🌐</div><span>Internet</span></div>
+                    <div class="app-icon" onclick="openApp('themes', '🖼️ Themes')"><div class="icon-img">🖼️</div><span>Themes</span></div>
+                    <div class="app-icon" onclick="openApp('flappy', '🐦 Flappy_Bird')"><div class="icon-img">🐦</div><span>Flappy</span></div>
+                </div>
+
+                <div id="app-window" class="hidden glass-panel">
+                    <div class="window-header" id="window-header">
+                        <span id="window-title" style="font-weight:900; font-size:16px;">App Name</span>
+                        <button class="win-close-btn" onclick="closeApp()">✖</button>
+                    </div>
+                    <div id="app-loading" class="hidden loading-screen">
+                        <div class="spinner"></div><p style="margin-top: 15px; font-weight: bold; color: #2c3e50;">Menyambungkan...</p>
+                    </div>
+                    <div class="window-body" id="app-body">
+                        <div id="app-quest" class="app-view hidden"><h2 class="app-title gradient-text-blue">📋 Misi Harian</h2><div id="quest-list"></div></div>
+                        <div id="app-gacha" class="app-view hidden" style="text-align: center;"><h2 class="app-title gradient-text-purple">✨ VIP Client</h2><div class="premium-card"><div class="crate-icon bounce">🧑‍💼</div><p>Sewa Agen: 100 Gems</p><button class="modern-btn btn-purple" onclick="buyVipCustomer()">BELI PELANGGAN VIP</button></div></div>
+                        <div id="app-crypto" class="app-view hidden">
+                            <h2 class="app-title gradient-text-gold">🖥️ Terminal Mining</h2>
+                            <div id="crypto-locked" class="premium-card text-center"><div style="font-size: 60px;">🔒</div><button class="modern-btn btn-orange" onclick="buyMiner()">BELI LISENSI ($100)</button></div>
+                            <div id="crypto-unlocked" class="hidden"><div class="grid-2"><div class="premium-card dark-bg"><div class="btc-amount">₿ <span id="ui-btc">0.00000</span></div><button class="modern-btn btn-green w-100" onclick="sellBtc()">JUAL</button></div><div class="premium-card dark-bg"><button class="modern-btn btn-orange w-100" onclick="upgradePc()">UPGRADE</button></div></div><div class="mining-terminal" id="mining-terminal"></div></div>
+                        </div>
+                        <div id="app-internet" class="app-view hidden"><h2 class="app-title gradient-text-blue">🌐 Internet</h2><div class="grid-2"><button class="modern-btn btn-blue" onclick="buyInternet(1, 1000)">5G ($1000)</button><button class="modern-btn btn-purple" onclick="buyInternet(2, 2500)">Starlink ($2500)</button></div><div id="internet-status" class="status-badge">Status: Reguler (3s)</div></div>
+                        <div id="app-themes" class="app-view hidden"><h2 class="app-title gradient-text">🎨 Wallpaper</h2><div class="theme-grid"><div class="theme-box wp-1" onclick="setWallpaper('wp-1')">Retro</div><div class="theme-box wp-2" onclick="setWallpaper('wp-2')">Dark</div><div class="theme-box wp-3" onclick="setWallpaper('wp-3')">Anime</div></div></div>
+                        <div id="app-flappy" class="app-view hidden" style="background:#70c5ce; position:relative;"><canvas id="flappyCanvas" width="570" height="340"></canvas><div id="flappy-ui" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); text-align:center;"><div id="flappy-start-high" style="color:#f1c40f; font-weight:900;">High Score: 0</div><button onclick="startFlappy()" class="modern-btn btn-orange">PLAY</button></div><div id="flappy-score" style="position:absolute; top:10px; left:10px; color:white; font-size:32px; font-weight:900; display:none;">0</div></div>
+                    </div>
+                </div>
+
+                <div class="taskbar">
+                    <button class="start-btn">❖ Start</button>
+                    <div id="taskbar-apps" style="flex:1; display:flex; gap:10px; margin-left:15px;"></div>
+                    <div id="os-dark-btn" class="os-dark-toggle" onclick="toggleOSDarkMode()">🌙</div>
+                    <div id="desktop-clock" class="desktop-clock">00:00:00</div>
+                    <button class="modern-btn btn-red" style="padding:6px 12px; margin-left: 15px;" onclick="closeMonitor()">⏻ Tutup</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tutorial">[WASD/Analog] Tekan layar untuk jalan! 🖥️ <span onclick="closeTutorial()" style="margin-left:20px; color:#ff7675; cursor:pointer;">✖</span></div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <script src="script.js"></script>
+</body>
+</html>
